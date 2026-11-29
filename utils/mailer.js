@@ -134,7 +134,10 @@ async function sendBrandedEmail({
       result.error.statusCode === 400 ||
       result.error.statusCode === 403
     )) {
-      const verifiedFallback = 'NYC Limo Wish <operations@shippingwish.com>';
+      const isLimo = String(payload.from || '').toLowerCase().includes('limo');
+      const verifiedFallback = isLimo
+        ? 'NYC Limo Wish <operations@shippingwish.com>'
+        : 'Shipping Wish LLC <noreply@shippingwish.com>';
       if (payload.from !== verifiedFallback) {
         console.warn(`[MAILER] from "${payload.from}" failed (${result.error.message}). Retrying with verified domain "${verifiedFallback}"...`);
         payload.from = verifiedFallback;

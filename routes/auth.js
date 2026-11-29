@@ -327,6 +327,13 @@ async function ensureSignupTables() {
     )
   `).catch(() => {});
   await pool.query("ALTER TYPE user_role ADD VALUE IF NOT EXISTS 'broker'").catch(() => {});
+  await pool.query("ALTER TABLE signup_pending ADD COLUMN IF NOT EXISTS company_name TEXT").catch(() => {});
+  await pool.query("ALTER TABLE signup_pending ADD COLUMN IF NOT EXISTS phone TEXT").catch(() => {});
+  await pool.query("ALTER TABLE signup_pending ADD COLUMN IF NOT EXISTS mc_number TEXT").catch(() => {});
+  await pool.query("ALTER TABLE signup_pending ADD COLUMN IF NOT EXISTS dot_number TEXT").catch(() => {});
+  await pool.query("ALTER TABLE signup_pending ADD COLUMN IF NOT EXISTS address TEXT").catch(() => {});
+  await pool.query("ALTER TABLE signup_pending ADD COLUMN IF NOT EXISTS signup_ip TEXT").catch(() => {});
+  await pool.query("ALTER TABLE signup_pending ADD COLUMN IF NOT EXISTS user_agent TEXT").catch(() => {});
   await pool.query("ALTER TABLE signup_pending ADD COLUMN IF NOT EXISTS role TEXT DEFAULT 'carrier'").catch(() => {});
   await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS trial_ends_at TIMESTAMPTZ').catch(() => {});
   await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMPTZ').catch(() => {});

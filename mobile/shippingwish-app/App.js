@@ -463,8 +463,13 @@ export default function ShippingWishApp() {
   };
 
   const handleStartFreeTrialSignup = async () => {
-    if (!regName.trim() || !regEmail.trim() || !regPassword.trim()) {
-      Alert.alert('Required Fields', 'Please enter your Full Name, Work Email, and Password (min 8 chars).');
+    const cleanEmail = regEmail.trim().toLowerCase();
+    if (!regName.trim() || !cleanEmail || !regPassword.trim()) {
+      Alert.alert('Required Fields', 'Please enter your Full Name, Email Address (Gmail, Yahoo, or Company Email), and Password (min 8 chars).');
+      return;
+    }
+    if (!/^\S+@\S+\.\S+$/.test(cleanEmail)) {
+      Alert.alert('Invalid Email', 'Please enter a valid email address (e.g. name@gmail.com or dispatch@company.com).');
       return;
     }
     if (regPassword.trim().length < 8) {
@@ -477,7 +482,7 @@ export default function ShippingWishApp() {
       name: regName.trim(),
       company: regCompany.trim() || `${regName.trim()} Logistics LLC`,
       phone: regPhone.trim(),
-      email: regEmail.trim(),
+      email: cleanEmail,
       password: regPassword.trim(),
       mcNumber: regMc.trim(),
       dotNumber: regDot.trim(),
@@ -488,11 +493,11 @@ export default function ShippingWishApp() {
     if (res.ok) {
       setRegStep('otp');
       Alert.alert(
-        'Verification Code Sent',
-        `We sent a 6-digit verification code to ${regEmail.trim()}. Enter it to activate your ${trialDaysTotal}-Day Free Trial!`
+        '6-Digit OTP Sent ✓',
+        `We sent a 6-digit verification code from noreply@shippingwish.com to ${cleanEmail}. Check your inbox (or spam folder) and enter it below to activate your ${trialDaysTotal}-Day Free Trial!`
       );
     } else {
-      Alert.alert('Registration Failed', res.error || 'Could not send verification code. Please check your details and try again.');
+      Alert.alert('Could Not Send OTP', res.error || 'Could not send verification code. Please check your details and try again.');
     }
   };
 
@@ -878,21 +883,48 @@ export default function ShippingWishApp() {
             </Text>
           </View>
 
-          <View style={[styles.modeSwitchContainer, { backgroundColor: T.navyCap }]}>
+          <View
+            style={[
+              styles.modeSwitchContainer,
+              {
+                backgroundColor: isLightMode ? '#E2E8F0' : '#1E293B',
+                borderRadius: 14,
+                borderWidth: 1,
+                borderColor: isLightMode ? '#CBD5E1' : '#334155',
+                padding: 5
+              }
+            ]}
+          >
             <TouchableOpacity
               style={[styles.modeSwitchBtn, authTab === 'login' && styles.modeSwitchBtnActive]}
               onPress={() => setAuthTab('login')}
             >
-              <Text style={[styles.modeSwitchText, authTab === 'login' && styles.modeSwitchTextActive]}>
+              <Text
+                style={[
+                  styles.modeSwitchText,
+                  { color: authTab === 'login' ? '#FFFFFF' : (isLightMode ? '#0F172A' : '#E2E8F0') }
+                ]}
+              >
                 🔐 Client / ERP Sign In
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.modeSwitchBtn, authTab === 'signup' && styles.modeSwitchBtnActive]}
-              onPress={() => setAuthTab('signup')}
+              style={[
+                styles.modeSwitchBtn,
+                authTab === 'signup' && { backgroundColor: '#059669' }
+              ]}
+              onPress={() => {
+                setRegStep('form');
+                setAuthTab('signup');
+              }}
             >
-              <Text style={[styles.modeSwitchText, authTab === 'signup' && styles.modeSwitchTextActive]}>
-                ✨ Start Free Trial
+              <Text
+                style={[
+                  styles.modeSwitchText,
+                  { color: authTab === 'signup' ? '#FFFFFF' : (isLightMode ? '#0F172A' : '#E2E8F0') }
+                ]}
+              >
+                ✨ Start Free Trial ($0)
               </Text>
             </TouchableOpacity>
           </View>
@@ -910,10 +942,10 @@ export default function ShippingWishApp() {
               </View>
 
               <View style={{ padding: 16 }}>
-                <Text style={[styles.label, { color: T.textSecondary }]}>WORK EMAIL / ERP LOGIN ID</Text>
+                <Text style={[styles.label, { color: T.textSecondary }]}>EMAIL ADDRESS / ERP LOGIN ID</Text>
                 <TextInput
                   style={[styles.input, { backgroundColor: T.subtleBg, borderColor: T.border, color: T.textPrimary }]}
-                  placeholder="driver@shippingwish.com"
+                  placeholder="name@gmail.com or driver@company.com"
                   placeholderTextColor={T.textMuted}
                   autoCapitalize="none"
                   keyboardType="email-address"
@@ -933,6 +965,38 @@ export default function ShippingWishApp() {
 
                 <TouchableOpacity style={styles.primaryButton} onPress={handleLogin} disabled={authLoading}>
                   {authLoading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>SIGN IN TO CONSOLE ›</Text>}
+                </TouchableOpacity>
+
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 18, marginBottom: 12 }}>
+                  <View style={{ flex: 1, height: 1, backgroundColor: T.border }} />
+                  <Text style={{ marginHorizontal: 10, fontSize: 11, fontWeight: '700', color: T.textMuted }}>
+                    NEW TO SHIPPING WISH?
+                  </Text>
+                  <View style={{ flex: 1, height: 1, backgroundColor: T.border }} />
+                </View>
+
+                <TouchableOpacity
+                  style={{
+                    backgroundColor: '#ECFDF5',
+                    borderColor: '#059669',
+                    borderWidth: 1.5,
+                    borderRadius: 12,
+                    paddingVertical: 13,
+                    paddingHorizontal: 14,
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}
+                  onPress={() => {
+                    setRegStep('form');
+                    setAuthTab('signup');
+                  }}
+                >
+                  <Text style={{ color: '#047857', fontSize: 13, fontWeight: '900', letterSpacing: 0.3 }}>
+                    ✨ Start Your 7-Day Free Trial ($0 Today) →
+                  </Text>
+                  <Text style={{ color: '#065F46', fontSize: 11, fontWeight: '600', marginTop: 2 }}>
+                    Gmail, Yahoo &amp; Company Emails Accepted · Instant OTP
+                  </Text>
                 </TouchableOpacity>
 
                 <Text style={{ textAlign: 'center', color: T.textMuted, fontSize: 11, marginTop: 14 }}>
@@ -1048,7 +1112,7 @@ export default function ShippingWishApp() {
                     />
                     <TextInput
                       style={[styles.input, { backgroundColor: T.subtleBg, borderColor: T.border, color: T.textPrimary, marginTop: 8 }]}
-                      placeholder="Work Email *"
+                      placeholder="Email Address * (Gmail, Yahoo, or Company)"
                       placeholderTextColor={T.textMuted}
                       autoCapitalize="none"
                       keyboardType="email-address"
@@ -1065,7 +1129,7 @@ export default function ShippingWishApp() {
                     />
 
                     <TouchableOpacity
-                      style={[styles.primaryButton, { backgroundColor: T.blue }]}
+                      style={[styles.primaryButton, { backgroundColor: '#059669' }]}
                       onPress={handleStartFreeTrialSignup}
                       disabled={authLoading}
                     >
@@ -1073,14 +1137,26 @@ export default function ShippingWishApp() {
                         <ActivityIndicator color="#fff" />
                       ) : (
                         <Text style={styles.buttonText}>
-                          START {trialDaysTotal} DAYS FREE ($0 TODAY) ›
+                          📧 SEND 6-DIGIT OTP & START FREE TRIAL ›
                         </Text>
                       )}
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={{ marginTop: 14, alignItems: 'center', paddingVertical: 6 }}
+                      onPress={() => setAuthTab('login')}
+                    >
+                      <Text style={{ color: T.blue, fontSize: 12.5, fontWeight: '700' }}>
+                        Already have an account? Sign In →
+                      </Text>
                     </TouchableOpacity>
                   </>
                 ) : (
                   <>
                     <Text style={[styles.label, { color: T.textSecondary }]}>ENTER 6-DIGIT EMAIL VERIFICATION CODE</Text>
+                    <Text style={{ color: T.textMuted, fontSize: 11.5, marginBottom: 8 }}>
+                      Sent from noreply@shippingwish.com to {regEmail.trim()}
+                    </Text>
                     <TextInput
                       style={[styles.input, { backgroundColor: T.subtleBg, borderColor: T.border, color: T.textPrimary, textAlign: 'center', fontSize: 20, letterSpacing: 6, fontWeight: '900' }]}
                       placeholder="123456"
@@ -1095,8 +1171,16 @@ export default function ShippingWishApp() {
                       onPress={handleVerifySignupOtp}
                       disabled={authLoading}
                     >
-                      <Text style={styles.buttonText}>VERIFY & ACTIVATE FREE TRIAL</Text>
+                      {authLoading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>✅ VERIFY & ACTIVATE FREE TRIAL</Text>}
                     </TouchableOpacity>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 12 }}>
+                      <TouchableOpacity onPress={() => setRegStep('form')} disabled={authLoading}>
+                        <Text style={{ color: T.textSecondary, fontSize: 12, fontWeight: '700' }}>← Edit Email / Details</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity onPress={handleStartFreeTrialSignup} disabled={authLoading}>
+                        <Text style={{ color: T.blue, fontSize: 12, fontWeight: '800' }}>↻ Resend 6-Digit Code</Text>
+                      </TouchableOpacity>
+                    </View>
                   </>
                 )}
               </View>
@@ -2329,8 +2413,8 @@ const styles = StyleSheet.create({
     gap: 6
   },
   modeSwitchBtnActive: { backgroundColor: '#2563EB' },
-  modeSwitchText: { fontSize: 12, fontWeight: '800' },
-  modeSwitchTextActive: { color: '#fff' },
+  modeSwitchText: { fontSize: 12, fontWeight: '800', color: '#CBD5E1' },
+  modeSwitchTextActive: { color: '#FFFFFF' },
   scrollContent: { padding: 14, paddingBottom: 32 },
   gpsBar: {
     flexDirection: 'row',
